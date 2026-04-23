@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3-Day Food & Drink Diary · Nina</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #2d4a6e;
+    --cream: #faf8f4;
+    --warm-white: #ffffff;
+    --light-navy: #e8eef5;
+    --text-dark: #1a1a1a;
+    --text-mid: #444;
+    --text-light: #888;
+    --border: #d4cfc8;
+    --table-line: #e0dbd3;
+    --focus: #4a7cbe;
+    --selected: #2d4a6e;
+    --selected-text: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Jost', sans-serif; font-weight: 300; background: var(--cream); color: var(--text-dark); font-size: 13px; line-height: 1.6; }
+  .page { max-width: 860px; margin: 0 auto; padding: 40px 40px 60px; }
+
+  header { border-top: 3px solid var(--navy); border-bottom: 1px solid var(--border); padding: 28px 0 24px; margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-end; }
+  .brand { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--navy); }
+  h1 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 34px; letter-spacing: .02em; color: var(--navy); line-height: 1.1; }
+  .subtitle { font-size: 12px; color: var(--text-light); letter-spacing: .06em; margin-top: 4px; }
+
+  .intro { background: var(--light-navy); border-left: 3px solid var(--navy); padding: 14px 18px; margin-bottom: 28px; font-size: 12px; color: var(--text-mid); line-height: 1.7; }
+  .intro strong { color: var(--navy); font-weight: 500; }
+
+  .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 36px; }
+  .field-label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-light); margin-bottom: 4px; font-weight: 500; }
+  input[type="text"], input[type="date"], input[type="email"] {
+    width: 100%; border: none; border-bottom: 1px solid var(--border); background: transparent;
+    padding: 4px 0 6px; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 300;
+    color: var(--text-dark); outline: none; transition: border-color 0.2s;
+  }
+  input[type="text"]:focus, input[type="date"]:focus, input[type="email"]:focus { border-bottom-color: var(--navy); }
+
+  .day-section { margin-bottom: 44px; }
+  .day-header { background: var(--navy); color: white; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .day-title { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 500; letter-spacing: .04em; }
+  .day-date-input { background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.5); color: white; font-family: 'Jost', sans-serif; font-size: 11px; letter-spacing: .08em; outline: none; width: 130px; padding-bottom: 2px; }
+  .day-date-input::placeholder { color: rgba(255,255,255,0.6); }
+  .day-date-input::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.7; cursor: pointer; }
+
+  .meal-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .meal-table thead tr { background: var(--light-navy); }
+  .meal-table th { padding: 8px 12px; text-align: left; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--navy); font-weight: 500; border: 1px solid var(--table-line); }
+  .meal-table td { padding: 0; border: 1px solid var(--table-line); vertical-align: top; }
+  .meal-name { background: var(--cream); padding: 10px 12px; width: 115px; font-size: 11px; font-weight: 500; letter-spacing: .03em; color: var(--text-mid); vertical-align: middle !important; }
+  .meal-name span { display: block; font-size: 10px; font-weight: 300; color: var(--text-light); margin-top: 2px; }
+
+  textarea {
+    width: 100%; height: 80px; border: none; background: var(--warm-white);
+    padding: 8px 10px; font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 300;
+    color: var(--text-dark); resize: none; outline: none; transition: background 0.2s;
+    display: block;
+  }
+  textarea.tall { height: 110px; }
+  textarea:focus { background: #f5f8fc; }
+
+  .daily-extras { border: 1px solid var(--table-line); border-top: none; }
+  .extra-row { display: grid; grid-template-columns: 195px 1fr; border-bottom: 1px solid var(--table-line); }
+  .extra-row:last-child { border-bottom: none; }
+  .extra-label { background: var(--cream); padding: 10px 12px; font-size: 11px; font-weight: 500; color: var(--text-mid); letter-spacing: .03em; display: flex; flex-direction: column; justify-content: center; border-right: 1px solid var(--table-line); }
+  .extra-label span { display: block; font-size: 10px; font-weight: 300; color: var(--text-light); margin-top: 5px; line-height: 1.4; }
+  .extra-value { background: var(--warm-white); padding: 8px 12px; min-height: 44px; }
+  .extra-value.tall { min-height: 72px; }
+  .extra-value input[type="text"] { padding-top: 4px; }
+
+  .scale-row { background: var(--warm-white); display: flex; align-items: center; gap: 5px; padding: 10px 12px; flex-wrap: wrap; }
+  .scale-circle {
+    width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--warm-white); display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--text-mid); cursor: pointer; user-select: none;
+    transition: all 0.15s; font-family: 'Jost', sans-serif;
+  }
+  .scale-circle:hover { border-color: var(--navy); color: var(--navy); background: var(--light-navy); }
+  .scale-circle.selected { background: var(--selected); border-color: var(--selected); color: var(--selected-text); font-weight: 500; }
+
+  .submit-section { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .submit-btn {
+    background: var(--navy); color: white; border: none; padding: 14px 48px;
+    font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 400; letter-spacing: .1em;
+    text-transform: uppercase; cursor: pointer; transition: background 0.2s;
+  }
+  .submit-btn:hover { background: #3d5f8a; }
+  .submit-btn:disabled { background: #999; cursor: not-allowed; }
+  .submit-note { font-size: 11px; color: var(--text-light); letter-spacing: .04em; text-align: center; }
+
+  .status-msg { display: none; padding: 12px 20px; font-size: 12px; letter-spacing: .04em; text-align: center; }
+  .status-msg.success { background: #eaf4ea; color: #2d6a2d; border-left: 3px solid #2d6a2d; }
+  .status-msg.error { background: #fdf0f0; color: #8b2020; border-left: 3px solid #8b2020; }
+
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: var(--text-light); letter-spacing: .06em; }
+  footer .footer-brand { font-family: 'Cormorant Garamond', serif; font-size: 12px; color: var(--navy); letter-spacing: .1em; }
+
+  @media (max-width: 600px) {
+    .page { padding: 20px 16px; }
+    .details-grid { grid-template-columns: 1fr; }
+    .extra-row { grid-template-columns: 1fr; }
+    .extra-label { border-right: none; border-bottom: 1px solid var(--table-line); }
+    h1 { font-size: 26px; }
+    header { flex-direction: column; gap: 16px; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div>
+      <div class="brand">Nina · Nutritional Therapist</div>
+      <h1>3-Day Food &amp;<br>Drink Diary</h1>
+      <div class="subtitle">Preconception · Pregnancy · Postpartum</div>
+    </div>
+    <div style="text-align:right;font-size:11px;color:var(--text-light);line-height:2">
+      <div>Please complete before your consultation</div>
+      <div>Fill in as you go over 3 consecutive days</div>
+      <div>Return to Nina at least 24 hours before your session</div>
+    </div>
+  </header>
+
+  <div class="intro">
+    <strong>How to fill this in:</strong> Record everything you eat and drink as you go — including portion sizes, cooking methods, brands where possible, and all drinks including water, herbal teas, coffee and alcohol. Be as honest and detailed as you can. There are no right or wrong answers — this helps Nina build the most accurate picture of your current diet.
+  </div>
+
+  <div class="details-grid">
+    <div>
+      <div class="field-label">Full name</div>
+      <input type="text" id="client-name" placeholder="Your full name" autocomplete="name">
+    </div>
+    <div>
+      <div class="field-label">Email address</div>
+      <input type="email" id="client-email" placeholder="your@email.com" autocomplete="email">
+    </div>
+  </div>
+
+  <!-- DAY 1 -->
+  <div class="day-section">
+    <div class="day-header">
+      <span class="day-title">Day One</span>
+      <input type="date" class="day-date-input" id="date-1">
+    </div>
+    <table class="meal-table">
+      <thead><tr><th style="width:115px">Meal</th><th>Food &amp; drink</th><th style="width:90px">Portion</th><th style="width:130px">Cooking method / notes</th></tr></thead>
+      <tbody>
+        <tr><td class="meal-name">Upon waking<span>Before breakfast</span></td><td><textarea id="d1-waking-food" placeholder="e.g. Glass of warm lemon water"></textarea></td><td><textarea id="d1-waking-portion" placeholder="e.g. 250ml"></textarea></td><td><textarea id="d1-waking-notes"></textarea></td></tr>
+        <tr><td class="meal-name">Breakfast</td><td><textarea id="d1-breakfast-food" class="tall" placeholder="e.g. Porridge with berries, black coffee"></textarea></td><td><textarea id="d1-breakfast-portion" class="tall" placeholder="e.g. 1 bowl, 1 cup"></textarea></td><td><textarea id="d1-breakfast-notes" class="tall"></textarea></td></tr>
+        <tr><td class="meal-name">Mid-morning<span>Snacks &amp; drinks</span></td><td><textarea id="d1-midmorn-food" placeholder="e.g. Apple, herbal tea"></textarea></td><td><textarea id="d1-midmorn-portion"></textarea></td><td><textarea id="d1-midmorn-notes"></textarea></td></tr>
+        <tr><td class="meal-name">Lunch</td><td><textarea id="d1-lunch-food" class="tall" placeholder="e.g. Chicken salad with olive oil dressing"></textarea></td><td><textarea id="d1-lunch-portion" class="tall"></textarea></td><td><textarea id="d1-lunch-notes" class="tall"></textarea></td></tr>
+        <tr><td class="meal-name">Afternoon<span>Snacks &amp; drinks</span></td><td><textarea id="d1-aftnoon-food" placeholder="e.g. Handful of nuts, green tea"></textarea></td><td><textarea id="d1-aftnoon-portion"></textarea></td><td><textarea id="d1-aftnoon-notes"></textarea></td></tr>
+        <tr><td class="meal-name">Dinner</td><td><textarea id="d1-dinner-food" class="tall" placeholder="e.g. Salmon, roasted veg, brown rice"></textarea></td><td><textarea id="d1-dinner-portion" class="tall"></textarea></td><td><textarea id="d1-dinner-notes" class="tall"></textarea></td></tr>
+        <tr><td class="meal-name">Evening<span>After dinner</span></td><td><textarea id="d1-evening-food" placeholder="e.g. Chamomile tea, 2 squares dark chocolate"></textarea></td><td><textarea id="d1-evening-portion"></textarea></td><td><textarea id="d1-evening-notes"></textarea></td></tr>
+      </tbody>
+    </table>
+    <div class="daily-extras">
+      <div class="extra-row">
+        <div class="extra-label">Water intake today<span>Glasses or ml</span></div>
+        <div class="extra-value"><input type="text" id="d1-water" placeholder="e.g. 6 glasses / 1.5 litres"></div>
+      </div>
+      <div class="extra-row">
+        <div class="extra-label">Energy today<span>Tap a number<br>1 = very low · 10 = excellent</span></div>
+        <div class="scale-row" id="d1-energy">
+          <div class="scale-circle" data-val="1">1</div><div class="scale-circle" data-val="2">2</div><div class="scale-circle" data-val="3">3</div><div class="scale-circle" data-val="4">4</div><div class="scale-circle" data-val="5">5</div><div class="scale-circle" data-val="6">6</div><div class="scale-circle" data-val="7">7</div><div class="scale-circle" data-val="8">8</div><div class="scale-circle" data-val="9">9</div><div class="scale-circle" data-val="10">10</div>
+        </div>
+      </div>
+      <div class="extra-row">
+        <div class="extra-label">Mood today<span>Tap a number<br>1 = very low · 10 = excellent</span></div>
+        <div class="scale-row" id="d1-mood">
+          <div class="scale-circle" data-val="1">1</div><div class="scale-circle" data-val="2">2</div><div class="scale-circle" data-val="3">3</div><div class="scale-circle" data-val="4">4</div><div class="scale-circle" data-val="5">5</div><div class="scale-circle" data-val="6">6</div><div class="scale-circle" data-val="7">7</div><div class="scale-circle" data-val="8">8</div><div class="scale-circle" data-val="9">9</div><div class="scale-circle" data-val="10">10</div>
+        </div>
+      </div>
+      <div class="extra-row">
+        <div class="extra-label">Symptoms today<span>Bloating, fatigue, headaches,<br>cravings, brain fog…</span></div>
+        <div class="extra-value tall"><textarea id="d1-symptoms" style="height:64px;padding:0;background:transparent" placeholder="Describe any symptoms you noticed today…"></textarea></div>
+      </div>
+      <div class="extra-row">
+        <div class="extra-label">Stool type today<span>Tap one · Refer to<br>Bristol Stool Chart</span></div>
+        <div class="scale-row" id="d1-stool">
+          <div class="scale-circle" data-val="1">1</div><div class="scale-circle" data-val="2">2</div><div class="scale-circle" data-val="3">3</div><div class="scale-circle" data-val="4">4</div><div class="scale-circle" data-val="5">5</div><div class="scale-circle" data-val="6">6</div><div class="scale-circle" data-val="7">7</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 2 -->
+  <div class="day-section">
+    <div class="day-header">
+      <span class="day-title">Day Two</span>
+      <input type="date" class="day-date-input" id="date-2">
+    </div>
+    <table class="meal-table">
+      <thead><tr><th style="width:115px">Meal</th><th>Food &amp; drink</th><th style="width:90px">Portion</th><th style="width:130px">Cooking method / notes</th></tr></thead>
+      <tbody>
+        <tr><td class="meal-name">Upon waking<span>Before breakfast</span></td><td><textarea id="d2-waking-food" placeholder="e.g. Glass of warm lemon water"></textarea></td><td><textarea id="d2-waking-portion"></textarea></td><td><textarea id="d2-waking-notes"></textarea></td></tr>
+        <tr><td class="meal-name">Breakfast</td><td><textarea id="d2-breakfast-food" class="tall"></textarea></td><td><textarea id="d2-breakfast-portion" class="tall"></textarea></td><td><textarea id="d2-breakfast-notes" class="tall"></textarea></td></tr>
+        <tr><td class="meal-name">Mid-morning<span>Snacks &amp; drinks</span></td><td><textarea id="d2-midmorn-food"></textarea></td><td><textarea id="d2-midmorn-portion"></textarea></td><td><textarea id="d2-midmorn-notes"></textarea></td></tr>
+        <tr><td class="meal-name">Lunch</td><td><textarea id="d2-lunch-food" class="tall"></textarea></td><td><textarea id="d2-lunch-portion" class="tall"></textarea></td><td><textarea id="d2-lunch-notes" class="tall"></textarea></td></tr>
+        <tr><td class="meal-name">Afternoon<span>Snacks &amp; drinks</span></td><td><textarea id="d2-aftnoon-food"></textarea></td><td><textarea id="d2-aftnoon-portion"></textarea></td><td><textarea id="d2-aftnoon-notes"></textarea></td></tr>
+        <tr><td class="meal-name">Dinner</td><td><textarea id="d2-dinner-food" class="tall"></textarea></td><td><textarea id="d2-dinner-portion" class="tall"></textarea></td><td><textarea id="d2-dinner-notes" class="tall"></textarea></td></tr>
+        <tr><td class="meal-name">Evening<span>After dinner</span></td><td><textarea id="d2-evening-food"></textarea></td><td><textarea id="d2-evening-portion"></textarea></td><td><textarea id="d2-evening-notes"></textarea></td></tr>
+      </tbody>
+    </table>
+    <div class="daily-extras">
+      <div class="extra-row">
+        <div class="extra-label">Water intake today<span>Glasses or ml</span></div>
+        <div class="extra-value"><input type="text" id="d2-water" placeholder="e.g. 6 glasses / 1.5 litres"></div>
+      </div>
+      <div class="extra-row">
+        <div class="extra-label">Energy today<span>Tap a number<br>1 = very low · 10 = excellent</span></div>
+        <div class="scale-row" id="d2-energy">
+          <div class="scale-circle" data-val="1">1</div><div class="scale-circle" data-val="2">2</div><div class="scale-circle" data-val="3">3</div><div class="scale-circle" data-val="4">4</div><div class="scale-circle" data-val="5">5</div><div class="scale-circle" data-val="6">6</div><div class="scale-circle" data-val="7">7</div><div class="scale-circle" data-val="8">8</div><div class="scale-circle" data-val="9">9</div><div class="scale-circle" data-val="10">10</div>
+        </div>
+      </div>
+      <div class="extra-row">
+        <div class="extra-label">Mood today<span>Tap a number<br>1 = very low · 10 = excellent</span></div>
+        <div class="scale-row" id="d2-mood">
+          <div class="scale-circle" data-val="1">1</div><div class="scale-circle" data-val="2">2</div><div class="scale-circle" data-val="3">3</div><div class="scale-circle" data-val="4">4</div><div class="scale-circle" data-val="5">5</div><div class="scale-circle" data-val="6">6</div><div class="scale-circle" data-val="7">7</div><div class="scale-circle" data-val="8">8</div><div class="scale-circle" data-val="9">9</div><div class="scale-circle" data-val="10">10</div>
+        </div>
+      </div>
+      <div class="extra-row">
+        <div class="extra-label">Symptoms today<span>Bloating, fatigue, headaches,<br>cravings, brain fog…</span></div>
+        <div class="extra-value tall"><textarea id="d2-symptoms" style="height:64px;padding:0;background:transparent" placeholder="Describe any symptoms you noticed today…"></textarea></div>
+      </div>
+      <div class="extra-row">
+        <div class="extra-label">Stool type today<span>Tap one · Refer to<br>Bristol Stool Chart</span></div>
+        <div class="scale-row" id="d2-stool">
+          <div class="scale-circle" data-val="1">1</div><div class="scale-circle" data-val="2">2</div><div class="scale-circle" data-val="3">3</div><div class="scale-circle" data-val="4">4</div><div class="scale-circle" data-val="5">5</div><div class="scale-circle" data-val="6">6</div><div class="scale-circle" data-val="7">7</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 3 -->
+  <div class="day-section">
+    <div class="day-header">
+      <span class="day-title">Day Three</span>
+      <input type="date" class="day-date-input" id="date-3">
+    </div>
+    <table class="meal-table">
+      <thead><tr><th style="width:115px">Meal</th><th>Food &amp; drink</th><th style="width:90px">Portion</th><th style="width:130px">Cooking method / notes</th></tr></thead>
+      <tbody>
+        <tr><td class="meal-name">Upon waking<span>Before breakfast</span></td><td><textarea id="d3-waking-food" placeholder="e.g. Glass of warm lemon water"></textarea></td><td><textarea id="d3-waking-portion"></textarea></td><td><textarea id="d3-waking-notes"></textarea></td></tr>
+        <tr><td class="meal-name">Breakfast</td><td><textarea id="d3-breakfast-food" class="tall"></textarea></td><td><textarea id="d3-breakfast-portion" class="tall"></textarea></td><td><textarea id="d3-breakfast-notes" class="tall"></textarea></td></tr>
+        <tr><td class="meal-name">Mid-morning<span>Snacks &amp; drinks</span></td><td><textarea id="d3-midmorn-food"></textarea></td><td><textarea id="d3-midmorn-portion"></textarea></td><td><textarea id="d3-midmorn-notes"></textarea></td></tr>
+        <tr><td class="meal-name">Lunch</td><td><textarea id="d3-lunch-food" class="tall"></textarea></td><td><textarea id="d3-lunch-portion" class="tall"></textarea></td><td><textarea id="d3-lunch-notes" class="tall"></textarea></td></tr>
+        <tr><td class="meal-name">Afternoon<span>Snacks &amp; drinks</span></td><td><textarea id="d3-aftnoon-food"></textarea></td><td><textarea id="d3-aftnoon-portion"></textarea></td><td><textarea id="d3-aftnoon-notes"></textarea></td></tr>
+        <tr><td class="meal-name">Dinner</td><td><textarea id="d3-dinner-food" class="tall"></textarea></td><td><textarea id="d3-dinner-portion" class="tall"></textarea></td><td><textarea id="d3-dinner-notes" class="tall"></textarea></td></tr>
+        <tr><td class="meal-name">Evening<span>After dinner</span></td><td><textarea id="d3-evening-food"></textarea></td><td><textarea id="d3-evening-portion"></textarea></td><td><textarea id="d3-evening-notes"></textarea></td></tr>
+      </tbody>
+    </table>
+    <div class="daily-extras">
+      <div class="extra-row">
+        <div class="extra-label">Water intake today<span>Glasses or ml</span></div>
+        <div class="extra-value"><input type="text" id="d3-water" placeholder="e.g. 6 glasses / 1.5 litres"></div>
+      </div>
+      <div class="extra-row">
+        <div class="extra-label">Energy today<span>Tap a number<br>1 = very low · 10 = excellent</span></div>
+        <div class="scale-row" id="d3-energy">
+          <div class="scale-circle" data-val="1">1</div><div class="scale-circle" data-val="2">2</div><div class="scale-circle" data-val="3">3</div><div class="scale-circle" data-val="4">4</div><div class="scale-circle" data-val="5">5</div><div class="scale-circle" data-val="6">6</div><div class="scale-circle" data-val="7">7</div><div class="scale-circle" data-val="8">8</div><div class="scale-circle" data-val="9">9</div><div class="scale-circle" data-val="10">10</div>
+        </div>
+      </div>
+      <div class="extra-row">
+        <div class="extra-label">Mood today<span>Tap a number<br>1 = very low · 10 = excellent</span></div>
+        <div class="scale-row" id="d3-mood">
+          <div class="scale-circle" data-val="1">1</div><div class="scale-circle" data-val="2">2</div><div class="scale-circle" data-val="3">3</div><div class="scale-circle" data-val="4">4</div><div class="scale-circle" data-val="5">5</div><div class="scale-circle" data-val="6">6</div><div class="scale-circle" data-val="7">7</div><div class="scale-circle" data-val="8">8</div><div class="scale-circle" data-val="9">9</div><div class="scale-circle" data-val="10">10</div>
+        </div>
+      </div>
+      <div class="extra-row">
+        <div class="extra-label">Symptoms today<span>Bloating, fatigue, headaches,<br>cravings, brain fog…</span></div>
+        <div class="extra-value tall"><textarea id="d3-symptoms" style="height:64px;padding:0;background:transparent" placeholder="Describe any symptoms you noticed today…"></textarea></div>
+      </div>
+      <div class="extra-row">
+        <div class="extra-label">Stool type today<span>Tap one · Refer to<br>Bristol Stool Chart</span></div>
+        <div class="scale-row" id="d3-stool">
+          <div class="scale-circle" data-val="1">1</div><div class="scale-circle" data-val="2">2</div><div class="scale-circle" data-val="3">3</div><div class="scale-circle" data-val="4">4</div><div class="scale-circle" data-val="5">5</div><div class="scale-circle" data-val="6">6</div><div class="scale-circle" data-val="7">7</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="submit-section">
+    <div id="status-msg" class="status-msg"></div>
+    <button class="submit-btn" id="submit-btn" onclick="submitDiary()">Submit Diary to Nina</button>
+    <p class="submit-note">Your diary will be sent securely to Nina's records. You'll see a confirmation message once it's received.</p>
+  </div>
+
+  <footer>
+    <span class="footer-brand">Nina · Nutritional Therapist &amp; Yoga/Fascia Release Instructor</span>
+    <span>Preconception · Pregnancy · Postpartum</span>
+  </footer>
+
+</div>
+
+<script>
+  // ── Scale circles ──────────────────────────────────────────────
+  document.querySelectorAll('.scale-row').forEach(row => {
+    row.addEventListener('click', e => {
+      const circle = e.target.closest('.scale-circle');
+      if (!circle) return;
+      row.querySelectorAll('.scale-circle').forEach(c => c.classList.remove('selected'));
+      circle.classList.add('selected');
+    });
+  });
+
+  function getScale(id) {
+    const sel = document.querySelector(`#${id} .scale-circle.selected`);
+    return sel ? sel.dataset.val : '';
+  }
+
+  function v(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  // ── Submit ─────────────────────────────────────────────────────
+  async function submitDiary() {
+    const name = v('client-name');
+    const email = v('client-email');
+
+    if (!name || !email) {
+      showStatus('Please enter your full name and email address before submitting.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    const payload = {
+      submittedAt: new Date().toISOString(),
+      name, email,
+      day1: {
+        date: v('date-1'),
+        waking: { food: v('d1-waking-food'), portion: v('d1-waking-portion'), notes: v('d1-waking-notes') },
+        breakfast: { food: v('d1-breakfast-food'), portion: v('d1-breakfast-portion'), notes: v('d1-breakfast-notes') },
+        midMorning: { food: v('d1-midmorn-food'), portion: v('d1-midmorn-portion'), notes: v('d1-midmorn-notes') },
+        lunch: { food: v('d1-lunch-food'), portion: v('d1-lunch-portion'), notes: v('d1-lunch-notes') },
+        afternoon: { food: v('d1-aftnoon-food'), portion: v('d1-aftnoon-portion'), notes: v('d1-aftnoon-notes') },
+        dinner: { food: v('d1-dinner-food'), portion: v('d1-dinner-portion'), notes: v('d1-dinner-notes') },
+        evening: { food: v('d1-evening-food'), portion: v('d1-evening-portion'), notes: v('d1-evening-notes') },
+        water: v('d1-water'), energy: getScale('d1-energy'), mood: getScale('d1-mood'),
+        symptoms: v('d1-symptoms'), stool: getScale('d1-stool')
+      },
+      day2: {
+        date: v('date-2'),
+        waking: { food: v('d2-waking-food'), portion: v('d2-waking-portion'), notes: v('d2-waking-notes') },
+        breakfast: { food: v('d2-breakfast-food'), portion: v('d2-breakfast-portion'), notes: v('d2-breakfast-notes') },
+        midMorning: { food: v('d2-midmorn-food'), portion: v('d2-midmorn-portion'), notes: v('d2-midmorn-notes') },
+        lunch: { food: v('d2-lunch-food'), portion: v('d2-lunch-portion'), notes: v('d2-lunch-notes') },
+        afternoon: { food: v('d2-aftnoon-food'), portion: v('d2-aftnoon-portion'), notes: v('d2-aftnoon-notes') },
+        dinner: { food: v('d2-dinner-food'), portion: v('d2-dinner-portion'), notes: v('d2-dinner-notes') },
+        evening: { food: v('d2-evening-food'), portion: v('d2-evening-portion'), notes: v('d2-evening-notes') },
+        water: v('d2-water'), energy: getScale('d2-energy'), mood: getScale('d2-mood'),
+        symptoms: v('d2-symptoms'), stool: getScale('d2-stool')
+      },
+      day3: {
+        date: v('date-3'),
+        waking: { food: v('d3-waking-food'), portion: v('d3-waking-portion'), notes: v('d3-waking-notes') },
+        breakfast: { food: v('d3-breakfast-food'), portion: v('d3-breakfast-portion'), notes: v('d3-breakfast-notes') },
+        midMorning: { food: v('d3-midmorn-food'), portion: v('d3-midmorn-portion'), notes: v('d3-midmorn-notes') },
+        lunch: { food: v('d3-lunch-food'), portion: v('d3-lunch-portion'), notes: v('d3-lunch-notes') },
+        afternoon: { food: v('d3-aftnoon-food'), portion: v('d3-aftnoon-portion'), notes: v('d3-aftnoon-notes') },
+        dinner: { food: v('d3-dinner-food'), portion: v('d3-dinner-portion'), notes: v('d3-dinner-notes') },
+        evening: { food: v('d3-evening-food'), portion: v('d3-evening-portion'), notes: v('d3-evening-notes') },
+        water: v('d3-water'), energy: getScale('d3-energy'), mood: getScale('d3-mood'),
+        symptoms: v('d3-symptoms'), stool: getScale('d3-stool')
+      }
+    };
+
+    // ── REPLACE THIS URL with your Google Apps Script Web App URL ──
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxvgnTtX1rbbTgnoxj5aoEqCzcN3y6xx3sTpdW0uSnKoRMBJH7BpB8fEN-u9lY1Pis7/exec';
+
+    if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+      showStatus('Setup needed: Please add your Google Apps Script URL to the HTML file. See the instructions provided.', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Submit Diary to Nina';
+      return;
+    }
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      showStatus('Thank you! Your diary has been sent to Nina successfully. She will review it before your consultation.', 'success');
+      btn.textContent = 'Submitted ✓';
+    } catch (err) {
+      showStatus('Something went wrong. Please try again or email Nina directly.', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Submit Diary to Nina';
+    }
+  }
+
+  function showStatus(msg, type) {
+    const el = document.getElementById('status-msg');
+    el.textContent = msg;
+    el.className = 'status-msg ' + type;
+    el.style.display = 'block';
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+</script>
+</body>
+</html>
